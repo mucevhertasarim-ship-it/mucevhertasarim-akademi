@@ -1142,24 +1142,22 @@ def api_kitap_tts(text: str = "", lang: str = "tr", rate: float = 1.0):
     return Response(content=b"", status_code=404, headers={"Access-Control-Allow-Origin": "*"})
 
 @app.get("/kitap", response_class=HTMLResponse)
-
 @app.get("/kitap/", response_class=HTMLResponse)
-
 async def serve_kitap_index(request: Request):
-
-    index_file = os.path.join(KITAP_DIR, "matrixgold.html")
-
-    if not os.path.exists(index_file):
-
-        index_file = os.path.join(KITAP_DIR, "index.html")
-
+    index_file = os.path.join(KITAP_DIR, "index.html")
     if os.path.exists(index_file):
-
         with open(index_file, "r", encoding="utf-8", errors="ignore") as f:
-
             return HTMLResponse(content=f.read(), status_code=200)
+    return HTMLResponse("<h3>Kitap platformu bulunamadı.</h3>", status_code=404)
 
-    return HTMLResponse("<h3>MatrixGold Dijital Kitap dosyasi bulunamadi.</h3>", status_code=404)
+@app.get("/dijital-kitap", response_class=HTMLResponse)
+@app.get("/matrixgold-kitap", response_class=HTMLResponse)
+async def serve_dijital_kitap(request: Request):
+    mg_file = os.path.join(KITAP_DIR, "matrixgold.html")
+    if os.path.exists(mg_file):
+        with open(mg_file, "r", encoding="utf-8", errors="ignore") as f:
+            return HTMLResponse(content=f.read(), status_code=200)
+    return HTMLResponse("<h3>MatrixGold Dijital Kitap bulunamadı.</h3>", status_code=404)
 
 
 
@@ -1187,7 +1185,7 @@ async def add_nocache_for_kitap_middleware(request: Request, call_next):
 
 
 
-    if path.startswith("/kitap") or path == "/kitap" or path in ("/ogrenci", "/egitmen", "/"):
+    if path.startswith("/kitap") or path == "/kitap" or path in ("/ogrenci", "/egitmen", "/", "/mobil", "/mobil/", "/m"):
 
 
 
@@ -2374,14 +2372,14 @@ async def generate_qr_image(url: str = ""):
 
 
 
+def is_mobile_client(request: Request) -> bool:
+    ua = (request.headers.get("user-agent") or "").lower()
+    return "ern_android_app" in ua or ("android" in ua and "mobile" in ua) or "iphone" in ua or "ipod" in ua
+
 @app.get("/", response_class=HTMLResponse)
-
-
-
 async def index_page(request: Request):
-
-
-
+    if is_mobile_client(request):
+        return render_html("mobile.html")
     return render_html("student.html")
 
 
@@ -2423,42 +2421,24 @@ async def instructor_page(request: Request):
 
 
 @app.get("/ogrenci", response_class=HTMLResponse)
-
-
-
 @app.get("/ogrenci/", response_class=HTMLResponse)
-
-
-
 @app.get("/canli-akademi", response_class=HTMLResponse)
-
-
-
 @app.get("/canli-akademi/", response_class=HTMLResponse)
-
-
-
 @app.get("/ern-8f92a4e7b1c3d69f0a2e5b7c-canli-akademi", response_class=HTMLResponse)
-
-
-
 @app.get("/ern-8f92a4e7b1c3d69f0a2e5b7c-canli-akademi/", response_class=HTMLResponse)
-
-
-
 @app.get("/{token}-canli-akademi", response_class=HTMLResponse)
-
-
-
 @app.get("/{token}-canli-akademi/", response_class=HTMLResponse)
-
-
-
 async def student_page(request: Request):
-
-
-
+    if is_mobile_client(request):
+        return render_html("mobile.html")
     return render_html("student.html")
+
+@app.get("/mobil", response_class=HTMLResponse)
+@app.get("/mobil/", response_class=HTMLResponse)
+@app.get("/m", response_class=HTMLResponse)
+@app.get("/mobil-ogrenci", response_class=HTMLResponse)
+async def mobile_student_page(request: Request):
+    return render_html("mobile.html")
 
 
 
@@ -3320,7 +3300,7 @@ async def add_student(name: str = Form(...), phone: str = Form(...), paid: bool 
 
 
 
-    phone = phone.strip().replace(" ", "").replace("-", "")
+    phone = clean_phone_number(phone) or "".join(filter(str.isdigit, phone)) or phone.strip().replace(" ", "").replace("-", "")
 
 
 
@@ -4723,83 +4703,50 @@ async def send_iban_to_student(phone: str = Form(...)):
 
 
 @app.post("/api/student/notify-payment-sent")
-
 async def notify_payment_sent(phone: str = Form(""), name: str = Form("")):
-
-    clean_p = phone.strip()
-
-    key = find_student_key(clean_p) if clean_p else clean_p
-
+    clean_p = clean_phone_number(phone) or phone.strip().replace(" ", "").replace("-", "")
+    clean_n = name.strip() or "Öğrenci"
+    key = find_student_key(clean_p) if clean_p else None
+    if not key and clean_n and clean_n != "Öğrenci":
+        for k, v in state.students_db.items():
+            if isinstance(v, dict) and v.get("name", "").strip().lower() == clean_n.lower():
+                key = k
+                break
     if not key:
-
-        key = clean_p or (name.strip() if name else "Öğrenci")
-
-    
+        key = clean_p or clean_n
 
     if key not in state.students_db:
-
         state.students_db[key] = {
-
-            "name": name.strip() or "Öğrenci",
-
+            "name": clean_n,
             "phone": clean_p,
-
             "stage": "payment_sent",
-
             "registered_at": time.strftime("%Y-%m-%d %H:%M:%S"),
-
             "paid": False,
-
             "connected": False
-
         }
-
     else:
-
         sdata = state.students_db[key]
-
         sdata["stage"] = "payment_sent"
-
-        if name and name.strip():
-
-            sdata["name"] = name.strip()
-
-
+        if clean_n and clean_n != "Öğrenci":
+            sdata["name"] = clean_n
 
     canon = clean_phone_number(clean_p) if clean_p else ""
-
     if canon:
-
         for other_p, other_s in list(state.students_db.items()):
-
             if clean_phone_number(other_p) == canon or (len(other_p) >= 10 and len(key) >= 10 and other_p[-10:] == key[-10:]):
-
                 other_s["stage"] = "payment_sent"
-
-
 
     state.save_to_disk()
 
-    
-
-    s_name = state.students_db[key].get("name", "Öğrenci")
-
+    s_name = state.students_db[key].get("name", clean_n)
     state.log_telegram(f"💸 ÖDEME BİLDİRİLDİ: {s_name} ({key}) -> Banka hesabınızı kontrol edip onaylayınız!", "💸")
 
-    
-
     await state.broadcast_to_instructors({
-
         "type": "STUDENT_PAYMENT_SENT",
-
         "name": s_name,
-
         "phone": key,
-
         "stage": "payment_sent"
-
     })
-
     return {"status": "success", "message": "Ödeme bildiriminiz hocaya iletildi. Banka teyidi bekleniyor."}
 
 
@@ -5158,15 +5105,24 @@ async def api_student_request_rejoin(request: Request):
     )
 
 
+@app.post("/api/student/leave")
 @app.post("/api/student/leave-session")
 async def api_student_leave_session(request: Request):
     """Öğrenci dersten çıktığında veya uygulamayı kapattığında stage'i paid_waiting_rejoin yapar."""
+    phone = ""
+    name = ""
     try:
-        body = await request.json()
+        content_type = request.headers.get("content-type", "")
+        if "application/json" in content_type:
+            body = await request.json()
+            phone = (body.get("phone") or "").strip()
+            name = (body.get("name") or "").strip()
+        else:
+            form = await request.form()
+            phone = (form.get("phone") or "").strip()
+            name = (form.get("name") or "").strip()
     except Exception:
-        body = {}
-    name = (body.get("name") or "").strip()
-    phone = (body.get("phone") or "").strip()
+        pass
 
     key = find_student_key(phone) if phone else None
     if not key and name:
@@ -5179,6 +5135,7 @@ async def api_student_leave_session(request: Request):
         v = state.students_db[key]
         v["connected"] = False
         v["left_at"] = time.strftime("%H:%M:%S")
+        v["manually_left"] = True
         if v.get("paid") or v.get("stage") in ("approved", "daily_paid_waiting", "rejoin_requested"):
             v["stage"] = "paid_waiting_rejoin"
         else:
@@ -7539,53 +7496,21 @@ async def start_lesson(title: str = Form("Bilgisayar Destekli Sadekârlık ve M�
 
 
     for phone, sdata in state.students_db.items():
-
-
-
-        if sdata.get("paid") and sdata.get("paid_date") == today:
-
-
-
-            sdata["stage"] = "approved"
-
-
-
         if sdata.get("paid"):
-
-
-
+            if not sdata.get("paid_date"):
+                sdata["paid_date"] = today
+            if sdata.get("paid_date") == today:
+                sdata["stage"] = "approved"
             if not sdata.get("current_code"):
-
-
-
                 otp = generate_otp()
-
-
-
                 sdata["current_code"] = otp
-
-
-
                 state.code_to_student[otp] = phone
-
-
-
                 state.log_telegram(f"DERS KODU ÜRETİLDİ -> {sdata['name']} ({phone}): [ {otp} ]", "🔑")
-
-
-
+            else:
+                state.code_to_student[sdata["current_code"]] = phone
             generated_codes[phone] = {
-
-
-
                 "name": sdata["name"],
-
-
-
                 "code": sdata["current_code"]
-
-
-
             }
 
 
@@ -8018,7 +7943,7 @@ async def instructor_window_closed():
 
 
 
-        await asyncio.sleep(4.0)
+        await asyncio.sleep(60.0)
 
 
 
@@ -9045,7 +8970,27 @@ async def get_logs():
 
 
 
+    seen_canonical_keys = set()
+
+
+
     for phone_k, v in state.students_db.items():
+
+
+
+        canon = clean_phone_number(phone_k) or "".join(filter(str.isdigit, phone_k)) or phone_k
+
+
+
+        if canon in seen_canonical_keys:
+
+
+
+            continue
+
+
+
+        seen_canonical_keys.add(canon)
 
 
 
@@ -9486,7 +9431,7 @@ async def websocket_endpoint(websocket: WebSocket):
 
 
 
-                clean_phone = phone.replace(" ", "").replace("-", "")
+                clean_phone = clean_phone_number(phone) or "".join(filter(str.isdigit, phone)) or phone.replace(" ", "").replace("-", "")
 
 
 
@@ -9681,6 +9626,49 @@ async def websocket_endpoint(websocket: WebSocket):
                 })
 
 
+
+            elif msg_type == "STUDENT_PAYMENT_SENT":
+                p_phone = data.get("phone", "")
+                p_name = data.get("name", "Öğrenci")
+                clean_p = clean_phone_number(p_phone) or p_phone.strip().replace(" ", "").replace("-", "")
+                clean_n = p_name.strip() or "Öğrenci"
+                key = find_student_key(clean_p) if clean_p else None
+                if not key and clean_n and clean_n != "Öğrenci":
+                    for k, v in state.students_db.items():
+                        if isinstance(v, dict) and v.get("name", "").strip().lower() == clean_n.lower():
+                            key = k
+                            break
+                if not key:
+                    key = clean_p or clean_n
+                if key not in state.students_db:
+                    state.students_db[key] = {
+                        "name": clean_n,
+                        "phone": clean_p,
+                        "stage": "payment_sent",
+                        "registered_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+                        "paid": False,
+                        "connected": False
+                    }
+                else:
+                    state.students_db[key]["stage"] = "payment_sent"
+                    if clean_n and clean_n != "Öğrenci":
+                        state.students_db[key]["name"] = clean_n
+
+                canon = clean_phone_number(clean_p) if clean_p else ""
+                if canon:
+                    for other_p, other_s in list(state.students_db.items()):
+                        if clean_phone_number(other_p) == canon or (len(other_p) >= 10 and len(key) >= 10 and other_p[-10:] == key[-10:]):
+                            other_s["stage"] = "payment_sent"
+
+                state.save_to_disk()
+                s_name = state.students_db[key].get("name", clean_n)
+                state.log_telegram(f"💸 ÖDEME BİLDİRİLDİ (WS): {s_name} ({key}) -> Banka teyidi yapıp derse alınız!", "💸")
+                await state.broadcast_to_instructors({
+                    "type": "STUDENT_PAYMENT_SENT",
+                    "name": s_name,
+                    "phone": key,
+                    "stage": "payment_sent"
+                })
 
             elif msg_type == "STUDENT_VERIFY_CODE":
 
@@ -10671,16 +10659,15 @@ async def websocket_endpoint(websocket: WebSocket):
 
 
                     sdata["connected"] = bool(sdata.get("ws_list"))
-
-
+                    sdata["left_at"] = time.strftime("%H:%M:%S")
+                    sdata["manually_left"] = True
+                    if sdata.get("paid") or sdata.get("stage") in ("approved", "daily_paid_waiting", "rejoin_requested"):
+                        sdata["stage"] = "paid_waiting_rejoin"
+                    state.save_to_disk()
 
                     sname = sdata.get("name", "Öğrenci")
 
-
-
                     state.log_telegram(f"🚪 Öğrenci Dersten Ayrıldı: {sname} ({clean_p})", "🚪")
-
-
 
                     await state.broadcast_to_instructors({
 

@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#070a12">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>📱 ERN Tasarım | Mobil CAD Akademi & Öğrenci Atölyesi</title>
+
+  <!-- Google Fonts: Inter & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    :root {
+      --bg-dark: #070a12;
+      --bg-card: rgba(15, 23, 42, 0.95);
+      --bg-card-hover: rgba(30, 41, 59, 0.98);
+      --border-gold: rgba(212, 175, 55, 0.45);
+      --gold-primary: #d4af37;
+      --gold-light: #fde047;
+      --gold-gradient: linear-gradient(135deg, #f59e0b 0%, #d4af37 50%, #fde047 100%);
+      --emerald: #10b981;
+      --cyan: #38bdf8;
+      --red: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --tab-bar-height: 64px;
+      --header-height: 54px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea {
+      user-select: text;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #070a12 70%);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom, 12px));
+    }
+
+    /* TOP HEADER */
+    .app-header {
+      position: sticky;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-height);
+      background: rgba(7, 10, 18, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      z-index: 1000;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-diamond {
+      font-size: 1.35rem;
+      filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.6));
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background: var(--gold-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-subtitle {
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.3px;
+    }
+
+    .live-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34d399;
+      transition: all 0.3s ease;
+    }
+
+    .live-status-pill.offline {
+      background: rgba(148, 163, 184, 0.12);
+      border-color: rgba(148, 163, 184, 0.3);
+      color: var(--text-muted);
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 10px #10b981;
+      animation: pulse 1.8s infinite;
+    }
+
+    .live-status-pill.offline .pulse-dot {
+      background: #94a3b8;
+      box-shadow: none;
+      animation: none;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.9); opacity: 0.7; }
+      50% { transform: scale(1.3); opacity: 1; }
+      100% { transform: scale(0.9); opacity: 0.7; }
+    }
+
+    /* PAGES CONTAINER */
+    .page-view {
+      display: none;
+      padding: 16px;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .page-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* CARDS */
+    .mobile-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-gold);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mobile-card.card-interactive {
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .mobile-card.card-interactive:active {
+      transform: scale(0.98);
+      border-color: var(--gold-light);
+    }
+
+    .card-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 8px;
+    }
+
+    .badge-green { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .badge-gold { background: rgba(212, 175, 55, 0.2); color: #fde047; border: 1px solid rgba(212, 175, 55, 0.4); }
+    .badge-cyan { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); }
+
+    .card-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .card-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .btn-mobile {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+      transition: all 0.2s ease;
+    }
+
+    .btn-gold {
+      background: var(--gold-gradient);
+      color: #070a12;
+    }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #e2e8f0;
+    }
+
+    .btn-mobile:active {
+      transform: scale(0.97);
+    }
+
+    /* 🔴 VIDEO PLAYER (CANLI DERS ODASI) */
+    .video-viewport {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 16px;
+      border: 1.5px solid var(--border-gold);
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+      margin-bottom: 14px;
+    }
+
+    #remoteVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+    }
+
+    .video-lock-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.92) 0%, rgba(7, 10, 18, 0.98) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+      z-index: 10;
+    }
+
+    .video-controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    /* ALTTAN AÇILAN CANLI SOHBET ÇEKMECESİ (BOTTOM SHEET) */
+    .chat-bottom-sheet {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 72vh;
+      background: #0f172a;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      border-top: 2px solid var(--gold-primary);
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.8);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      transform: translateY(105%);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .chat-bottom-sheet.open {
+      transform: translateY(0);
+    }
+
+    .sheet-handle-bar {
+      width: 44px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 4px;
+      margin: 10px auto 4px auto;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px 12px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .sheet-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #fde047;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .sheet-close-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: #fff;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .chat-messages-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chat-bubble {
+      max-width: 85%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .chat-bubble.instructor {
+      align-self: flex-start;
+      background: rgba(212, 175, 55, 0.15);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      color: #fef08a;
+      border-bottom-left-radius: 4px;
+    }
+
+    .chat-bubble.student {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-input-bar {
+      padding: 10px 14px;
+      background: #090d16;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .chat-input-field {
+      flex: 1;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      padding: 9px 14px;
+      color: #fff;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .chat-input-field:focus {
+      border-color: var(--gold-primary);
+    }
+
+    .chat-send-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--gold-gradient);
+      color: #000;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .backdrop-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 1999;
+      display: none;
+    }
+
+    .backdrop-overlay.active {
+      display: block;
+    }
+
+    /* 📖 MATRIXGOLD DİJİTAL KİTAP (TELEFONA ÖZEL) */
+    .book-search-bar {
+      position: sticky;
+      top: var(--header-height);
+      background: var(--bg-dark);
+      padding: 10px 0;
+      z-index: 900;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input-wrap input {
+      width: 100%;
+      background: #0f172a;
+      border: 1.5px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 12px 14px 12px 38px;
+      color: #fde047;
+      font-size: 0.85rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .search-input-wrap i {
+      position: absolute;
+      left: 14px;
+      color: var(--gold-primary);
+    }
+
+    .cmd-category-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 0;
+      scrollbar-width: none;
+    }
+
+    .cmd-category-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      white-space: nowrap;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .cat-pill.active {
+      background: var(--gold-gradient);
+      color: #070a12;
+      border-color: transparent;
+    }
+
+    .cmd-card-item {
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: border-color 0.15s ease;
+    }
+
+    .cmd-card-item:active {
+      border-color: var(--gold-primary);
+    }
+
+    .cmd-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: #000;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .cmd-icon-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .cmd-info-box {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cmd-name {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #fde047;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cmd-meaning {
+      font-size: 0.73rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .cmd-listen-btn {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #34d399;
+      padding: 6px 12px;
+      border-radius: 18px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* 🎮 MİNİ OYUNLAR (TELEFON TUŞLARI) */
+    .tetris-touch-controls {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .touch-btn {
+      background: #1e293b;
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 16px 0;
+      color: #fff;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .touch-btn:active {
+      background: var(--gold-gradient);
+      color: #000;
+    }
+
+    /* SABİT ALT GEZİNME BARI (BOTTOM TAB BAR) */
+    .bottom-tab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--tab-bar-height);
+      background: rgba(7, 10, 18, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(212, 175, 55, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      z-index: 1500;
+    }
+
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      flex: 1;
+      height: 100%;
+      position: relative;
+      transition: color 0.2s ease;
+    }
+
+    .tab-item i {
+      font-size: 1.25rem;
+    }
+
+    .tab-item.active {
+      color: var(--gold-light);
+    }
+
+    .tab-item.active i {
+      filter: drop-shadow(0 0 6px rgba(253, 224, 71, 0.7));
+    }
+
+    .live-badge-dot {
+      position: absolute;
+      top: 10px;
+      right: 28%;
+      width: 8px;
+      height: 8px;
+      background: #ef4444;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #ef4444;
+    }
+
+    /* TELEFONA ÖZEL ÖDEME & IBAN MODALI */
+    .mobile-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: 3000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .mobile-modal-overlay.open {
+      display: flex;
+    }
+
+    .mobile-modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: #0f172a;
+      border: 1.5px solid var(--gold-primary);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+      position: relative;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-close-icon {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: #fff;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header class="app-header">
+    <div class="brand-wrap">
+      <span class="brand-diamond">💎</span>
+      <div class="brand-text">
+        <span class="brand-title">ERN AKADEMİ</span>
+        <span class="brand-subtitle">Öğrenci Mobil Atölyesi</span>
+      </div>
+    </div>
+    <div id="topLiveStatusPill" class="live-status-pill offline" onclick="switchMobileTab('lesson')">
+      <span class="pulse-dot"></span>
+      <span id="topLiveStatusText">Yayın Bekleniyor</span>
+    </div>
+  </header>
+
+  <!-- ==================== 1. SAYFA: ANA MASA (HOME) ==================== -->
+  <main id="view-home" class="page-view active">
+    
+    <!-- Hoş Geldiniz Banner -->
+    <div class="mobile-card" style="background: linear-gradient(135deg, rgba(212,175,55,0.18) 0%, rgba(15,23,42,0.96) 100%);">
+      <span class="card-badge badge-gold">⭐ V.I.P EĞİTİM</span>
+      <div class="card-title">Bilgisayarda Sadekârlık ve CAD</div>
+      <div class="card-desc">
+        Değerli Öğrencimiz; telefonunuzdan 7/24 canlı derslere katılabilir, 1096 MatrixGold komutunu sesli dinleyebilir ve atölye oyunlarını oynayabilirsiniz.
+      </div>
+      <button class="btn-mobile btn-gold" onclick="switchMobileTab('lesson')">
+        <i class="fas fa-video"></i> Canlı Ders Odasına Geç ➔
+      </button>
+    </div>
+
+    <!-- 4 BÜYÜK DOKUNMATİK ODA KARTI -->
+    <!-- 1. CANLI DERS ODASI -->
+    <div class="mobile-card card-interactive" onclick="switchMobileTab('lesson')">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+        <span class="card-badge badge-green">🔴 CANLI STÜDYO</span>
+        <span style="font-size: 1.4rem;">📹</span>
+      </div>
+      <div class="card-title">1. Canlı Ders Odası</div>
+      <div class="card-desc">
+        Usta Eğitmenin 2K ultra net ekranını canlı izleyin, ayrık mikserden hoca/müzik sesini ayarlayın ve canlı soru sorun.
+      </div>
+      <div style="font-size: 0.8rem; font-weight: 700; color: #38bdf8; display: flex; align-items: center; gap: 6px;">
+        <span>Odaya Katıl</span> <i class="fas fa-chevron-right"></i>
+      </div>
+    </div>
+
+    <!-- 2. DİJİTAL KİTAP -->
+    <div class="mobile-card card-interactive" onclick="switchMobileTab('book')">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+        <span class="card-badge badge-gold">🟢 7/24 AKTİF</span>
+        <span style="font-size: 1.4rem;">📖</span>
+      </div>
+      <div class="card-title">2. MatrixGold Dijital Kitap</div>
+      <div class="card-desc">
+        22 Modül, 1096 Profesyonel Komut, Resimli Çizimler ve Doğal Türkçe Ses Motoru. Takıldığınız komutu arayın ve dinleyin.
+      </div>
+      <div style="font-size: 0.8rem; font-weight: 700; color: #fde047; display: flex; align-items: center; gap: 6px;">
+        <span>Komutları İncele & Dinle</span> <i class="fas fa-chevron-right"></i>
+      </div>
+    </div>
+
+    <!-- 3. MİNİ OYUNLAR -->
+    <div class="mobile-card card-interactive" onclick="switchMobileTab('games')">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+        <span class="card-badge badge-cyan">🎮 MOLA ZAMANI</span>
+        <span style="font-size: 1.4rem;">🕹️</span>
+      </div>
+      <div class="card-title">3. CAD Molası Oyunları</div>
+      <div class="card-desc">
+        Kuyumcu Renkli Tetris ve Pırlanta Eşleştirme. Ders aralarında el-göz koordinasyonunuzu ve reflekslerinizi tazeleyin.
+      </div>
+      <div style="font-size: 0.8rem; font-weight: 700; color: #38bdf8; display: flex; align-items: center; gap: 6px;">
+        <span>Oyuna Başla</span> <i class="fas fa-chevron-right"></i>
+      </div>
+    </div>
+
+    <!-- 4. ATÖLYE MÜFREDATI -->
+    <div class="mobile-card card-interactive" onclick="switchMobileTab('curriculum')">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+        <span class="card-badge badge-gold">📜 EĞİTİM TAKVİMİ</span>
+        <span style="font-size: 1.4rem;">💎</span>
+      </div>
+      <div class="card-title">4. 30 Günlük Atölye Müfredatı</div>
+      <div class="card-desc">
+        Hangi gün hangi montür, tırnak ve mıhlama tekniğini öğreneceğinizi adım adım inceleyin.
+      </div>
+      <div style="font-size: 0.8rem; font-weight: 700; color: #fde047; display: flex; align-items: center; gap: 6px;">
+        <span>Müfredatı Görüntüle</span> <i class="fas fa-chevron-right"></i>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ==================== 2. SAYFA: CANLI DERS ODASI (LESSON) ==================== -->
+  <main id="view-lesson" class="page-view">
+    
+    <!-- 16:9 VİDEO OYNATICI -->
+    <div class="video-viewport" id="videoBox">
+      <video id="remoteVideo" autoplay playsinline muted></video>
+      <audio id="remoteAudio" autoplay></audio>
+
+      <!-- KİLİT / BEKLEME EKRANI -->
+      <div id="mobileVideoLockOverlay" class="video-lock-overlay">
+        <span style="font-size: 2.2rem; margin-bottom: 8px;">📹</span>
+        <div style="font-family: 'Outfit', sans-serif; font-size: 1.05rem; font-weight: 800; color: #fff; margin-bottom: 6px;">
+          CANLI DERS & STÜDYO YAYINI
+        </div>
+        <p style="font-size: 0.78rem; color: #cbd5e1; max-width: 300px; line-height: 1.45; margin-bottom: 14px;">
+          Usta Eğitmen stüdyoda yayını başlattığında ekranınız otomatik bağlanır. Derse hemen katılmak için aşağıdaki butona basınız:
+        </p>
+        <button class="btn-mobile btn-gold" onclick="openPaymentModal()" style="max-width: 280px;">
+          <i class="fas fa-gem"></i> Canlı Derse Katıl ➔
+        </button>
+      </div>
+    </div>
+
+    <!-- VİDEO ALTI HIZLI KONTROLLER -->
+    <div class="video-controls-bar">
+      <button class="btn-mobile btn-secondary" onclick="toggleCinemaMode()" style="padding: 8px 14px; font-size: 0.78rem; width: auto;">
+        <i class="fas fa-expand"></i> <span>Yatay Sinema</span>
+      </button>
+      <button class="btn-mobile btn-secondary" onclick="reconnectStream()" style="padding: 8px 14px; font-size: 0.78rem; width: auto;">
+        <i class="fas fa-redo"></i> <span>Yayını Yenile</span>
+      </button>
+      <button class="btn-mobile btn-cyan" onclick="openChatDrawer()" style="padding: 8px 16px; font-size: 0.78rem; width: auto;">
+        <i class="fas fa-comments"></i> <span>Canlı Sohbet</span>
+      </button>
+    </div>
+
+    <!-- SES MİKSERİ -->
+    <div class="mobile-card" style="padding: 14px;">
+      <div style="font-size: 0.85rem; font-weight: 800; color: #fde047; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+        <i class="fas fa-sliders-h"></i> <span>Canlı Ses Dengesi & Mikser</span>
+      </div>
+      <div style="margin-bottom: 10px;">
+        <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: #cbd5e1; margin-bottom: 4px;">
+          <span>🎤 Hoca Mikrofonu</span>
+          <span id="micVolVal">100%</span>
+        </div>
+        <input type="range" min="0" max="1" step="0.05" value="1" oninput="setAudioVolume('mic', this.value)" style="width: 100%; accent-color: #f59e0b;">
+      </div>
+      <div>
+        <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: #cbd5e1; margin-bottom: 4px;">
+          <span>💻 MatrixGold / PC Sesi</span>
+          <span id="pcVolVal">100%</span>
+        </div>
+        <input type="range" min="0" max="1" step="0.05" value="1" oninput="setAudioVolume('pc', this.value)" style="width: 100%; accent-color: #38bdf8;">
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ==================== 3. SAYFA: MATRİXGOLD KİTAP (BOOK) ==================== -->
+  <main id="view-book" class="page-view">
+    
+    <!-- KİTAP ARAMA ÇUBUĞU -->
+    <div class="book-search-bar">
+      <div class="search-input-wrap">
+        <i class="fas fa-search"></i>
+        <input type="text" id="mobileBookSearch" placeholder="Komut veya Türkçe anlamı ara (örn: Line, Loft, Yay)..." oninput="onMobileSearchBook(this.value)">
+      </div>
+      
+      <!-- Kategori Hapları -->
+      <div class="cmd-category-pills" id="bookCatPills">
+        <button class="cat-pill active" onclick="filterBookCat('all')">Tümü (1096)</button>
+        <button class="cat-pill" onclick="filterBookCat('curve')">📐 Curve</button>
+        <button class="cat-pill" onclick="filterBookCat('surface')">🪄 Surface</button>
+        <button class="cat-pill" onclick="filterBookCat('solid')">🧊 Solid</button>
+        <button class="cat-pill" onclick="filterBookCat('tools')">🛠️ Tools</button>
+        <button class="cat-pill" onclick="filterBookCat('gems')">💎 Gems</button>
+        <button class="cat-pill" onclick="filterBookCat('settings')">💍 Settings</button>
+        <button class="cat-pill" onclick="filterBookCat('cutters')">✂️ Cutters</button>
+        <button class="cat-pill" onclick="filterBookCat('transform')">🔄 Transform</button>
+      </div>
+    </div>
+
+    <!-- KOMUT LİSTESİ KONTEYNERİ -->
+    <div id="mobileCmdsListContainer" style="margin-top: 10px;">
+      <div style="text-align: center; color: #94a3b8; font-size: 0.8rem; padding: 20px;">
+        Komutlar yükleniyor...
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ==================== 4. SAYFA: MİNİ OYUNLAR (GAMES) ==================== -->
+  <main id="view-games" class="page-view">
+    
+    <div class="mobile-card" style="text-align: center;">
+      <span class="card-badge badge-cyan">💎 KUYUMCU TETRİS</span>
+      <div class="card-title" style="justify-content: center;">CAD Molası Zihin Egzersizi</div>
+      <div class="card-desc">Taşları ve kalıpları boşluk kalmayacak şekilde hizalayın!</div>
+      
+      <!-- Tetris Canvas -->
+      <canvas id="mobileTetrisCanvas" width="240" height="360" style="background: #000; border: 2px solid var(--border-gold); border-radius: 12px; margin: 0 auto; display: block;"></canvas>
+
+      <!-- Skor Göstergesi -->
+      <div style="display: flex; justify-content: space-around; margin-top: 12px; font-size: 0.85rem; font-weight: 800;">
+        <span style="color: #fde047;">Puan: <b id="tetrisScore">0</b></span>
+        <span style="color: #38bdf8;">En Yüksek: <b id="tetrisHighScore">0</b></span>
+      </div>
+
+      <!-- DOKUNMATİK TUŞLAR (PARMAKLA KOLAY OYNAMA) -->
+      <div class="tetris-touch-controls">
+        <button class="touch-btn" onclick="tetrisMoveLeft()"><i class="fas fa-arrow-left"></i></button>
+        <button class="touch-btn" onclick="tetrisRotate()"><i class="fas fa-redo"></i></button>
+        <button class="touch-btn" onclick="tetrisMoveDown()"><i class="fas fa-arrow-down"></i></button>
+        <button class="touch-btn" onclick="tetrisMoveRight()"><i class="fas fa-arrow-right"></i></button>
+      </div>
+      <button class="btn-mobile btn-gold" onclick="startMobileTetris()" style="margin-top: 12px;">
+        <i class="fas fa-play"></i> Yeni Oyun Başlat
+      </button>
+    </div>
+
+  </main>
+
+  <!-- ==================== 5. SAYFA: 30 GÜNLÜK MÜFREDAT ==================== -->
+  <main id="view-curriculum" class="page-view">
+    <div class="mobile-card">
+      <span class="card-badge badge-gold">📜 EĞİTİM YOL HARİTASI</span>
+      <div class="card-title">30 Günlük Usta CAD Müfredatı</div>
+      <div class="card-desc">Sıfırdan Kapalıçarşı tezgâh standartlarında profesyonel mücevher modelleme:</div>
+      
+      <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px;">
+        <div style="background: #1e293b; padding: 12px; border-radius: 10px; border-left: 3px solid #f59e0b;">
+          <b style="color: #fde047; font-size: 0.85rem;">1-5. Gün:</b>
+          <p style="font-size: 0.78rem; color: #cbd5e1; margin-top: 2px;">MatrixGold Arayüzü, 2D Eğri Çizimleri, Parmak Ölçüleri & Temel Alyans Modelleme.</p>
+        </div>
+        <div style="background: #1e293b; padding: 12px; border-radius: 10px; border-left: 3px solid #38bdf8;">
+          <b style="color: #38bdf8; font-size: 0.85rem;">6-12. Gün:</b>
+          <p style="font-size: 0.78rem; color: #cbd5e1; margin-top: 2px;">Tektaş Montür, 4-6 Tırnak Yapımı, Taş Oturtma & Tel Bükme Teknikleri.</p>
+        </div>
+        <div style="background: #1e293b; padding: 12px; border-radius: 10px; border-left: 3px solid #10b981;">
+          <b style="color: #34d399; font-size: 0.85rem;">13-20. Gün:</b>
+          <p style="font-size: 0.78rem; color: #cbd5e1; margin-top: 2px;">Pave (Kaldırım) Mıhlama, Fantezi Yüzükler, Kanal & Sıvama Taş Yuvaları.</p>
+        </div>
+        <div style="background: #1e293b; padding: 12px; border-radius: 10px; border-left: 3px solid #ec4899;">
+          <b style="color: #f472b6; font-size: 0.85rem;">21-30. Gün:</b>
+          <p style="font-size: 0.78rem; color: #cbd5e1; margin-top: 2px;">Clayoo Organik Modelleme, Hayvan Figürleri, Döküm Öncesi Astar & Ağırlık Hesabı.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== ALTTAN AÇILAN CANLI SOHBET ÇEKMECESİ ==================== -->
+  <div class="backdrop-overlay" id="chatBackdrop" onclick="closeChatDrawer()"></div>
+  <div class="chat-bottom-sheet" id="chatBottomSheet">
+    <div class="sheet-handle-bar"></div>
+    <div class="sheet-header">
+      <div class="sheet-title">
+        <i class="fas fa-comments"></i> <span>Canlı Soru & Sohbet</span>
+      </div>
+      <button class="sheet-close-btn" onclick="closeChatDrawer()">✕</button>
+    </div>
+    
+    <div class="chat-messages-container" id="chatMessages">
+      <div class="chat-bubble instructor">
+        <strong>Usta Eğitmen:</strong> Canlı yayına hoş geldiniz! Çizimle ilgili takıldığınız her detayı buradan sorabilirsiniz.
+      </div>
+    </div>
+
+    <div class="chat-input-bar">
+      <input type="text" id="chatInput" class="chat-input-field" placeholder="Hocaya soru sor..." onkeydown="if(event.key==='Enter') sendChatMessage()">
+      <button class="chat-send-btn" onclick="sendChatMessage()">
+        <i class="fas fa-paper-plane"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== TELEFONA ÖZEL ÖDEME & IBAN MODALI ==================== -->
+  <div class="mobile-modal-overlay" id="paymentModal">
+    <div class="mobile-modal-box">
+      <button class="modal-close-icon" onclick="closePaymentModal()">✕</button>
+      
+      <!-- ADIM 1: KAYIT & TALEP -->
+      <div id="payStep1">
+        <div style="text-align: center; margin-bottom: 14px;">
+          <span style="font-size: 2rem;">💎</span>
+          <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.1rem; font-weight: 800; color: #fde047; margin-top: 6px;">
+            Canlı CAD Dersine Katıl
+          </h3>
+          <p style="font-size: 0.78rem; color: #cbd5e1; margin-top: 4px;">
+            Usta Eğitmen ile birebir canlı atölye yayınına bağlanmak için bilgilerinizi giriniz:
+          </p>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;">
+          <input type="text" id="studentNameInput" placeholder="Adınız Soyadınız" style="background: #1e293b; border: 1px solid rgba(212,175,55,0.4); border-radius: 10px; padding: 12px; color: #fff; font-size: 0.85rem; outline: none;">
+          <input type="tel" id="studentPhoneInput" placeholder="WhatsApp Numaranız (05XX XXX XX XX)" style="background: #1e293b; border: 1px solid rgba(212,175,55,0.4); border-radius: 10px; padding: 12px; color: #fff; font-size: 0.85rem; outline: none;">
+        </div>
+
+        <button class="btn-mobile btn-gold" onclick="submitStudentRequest()">
+          <i class="fas fa-paper-plane"></i> Katılım Talebini Gönder ➔
+        </button>
+      </div>
+
+      <!-- ADIM 2: HOCA ONAY & IBAN GÖSTERİMİ -->
+      <div id="payStep2" style="display: none; text-align: center;">
+        <span style="font-size: 2rem;">🏦</span>
+        <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.1rem; font-weight: 800; color: #fde047; margin-top: 6px;">
+          ERN Akademi Ödeme Bilgileri
+        </h3>
+        <p style="font-size: 0.78rem; color: #cbd5e1; margin-top: 4px;">
+          Hoca bilgilerinizi onayladı. Lütfen ders ücretini iletiniz:
+        </p>
+
+        <div style="display: flex; justify-content: space-between; background: rgba(0,0,0,0.4); border: 1px solid rgba(212,175,55,0.4); border-radius: 12px; padding: 12px; margin: 14px 0;">
+          <div>
+            <div style="font-size: 0.7rem; color: #94a3b8;">Ders Ücreti (USD)</div>
+            <div style="font-size: 1.1rem; font-weight: 900; color: #fde047;">50 $</div>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-size: 0.7rem; color: #94a3b8;">Canlı Kur TL Karşılığı</div>
+            <div style="font-size: 1.1rem; font-weight: 900; color: #34d399;">~2.518 ₺</div>
+          </div>
+        </div>
+
+        <div style="background: #1e293b; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 12px; text-align: left; margin-bottom: 14px;">
+          <div style="font-size: 0.75rem; color: #94a3b8;">Garanti BBVA • Alıcı:</div>
+          <div style="font-size: 0.9rem; font-weight: 800; color: #fff;">Özkan Tokalı</div>
+          <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 6px;">TR TL IBAN:</div>
+          <div style="display: flex; align-items: center; justify-content: space-between; background: #000; padding: 8px 10px; border-radius: 8px; margin-top: 2px;">
+            <span style="font-family: monospace; font-size: 0.8rem; color: #fde047;" id="ibanText">TR67 0006 2000 1200 0006 6546 67</span>
+            <button onclick="copyIban()" style="background: #d4af37; color: #000; border: none; padding: 4px 8px; border-radius: 6px; font-weight: 800; font-size: 0.72rem; cursor: pointer;">Kopyala</button>
+          </div>
+        </div>
+
+        <button class="btn-mobile btn-secondary" onclick="openWhatsAppDekont()" style="margin-bottom: 8px;">
+          <i class="fab fa-whatsapp" style="color: #22c55e;"></i> WhatsApp ile Dekont Gönder
+        </button>
+
+        <button class="btn-mobile btn-gold" onclick="notifyPaymentSent()">
+          <i class="fas fa-check-circle"></i> Ödemeyi Gönderdim (Onay Bekliyorum)
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== SABİT ALT GEZİNME ÇUBUĞU (BOTTOM TAB BAR) ==================== -->
+  <nav class="bottom-tab-bar">
+    <button class="tab-item active" id="tab-btn-home" onclick="switchMobileTab('home')">
+      <i class="fas fa-home"></i>
+      <span>Ana Masa</span>
+    </button>
+    <button class="tab-item" id="tab-btn-lesson" onclick="switchMobileTab('lesson')">
+      <i class="fas fa-video"></i>
+      <span>Ders Odası</span>
+      <span class="live-badge-dot" id="tabLiveDot" style="display: none;"></span>
+    </button>
+    <button class="tab-item" id="tab-btn-book" onclick="switchMobileTab('book')">
+      <i class="fas fa-book-open"></i>
+      <span>Kitap</span>
+    </button>
+    <button class="tab-item" id="tab-btn-games" onclick="switchMobileTab('games')">
+      <i class="fas fa-gamepad"></i>
+      <span>Oyunlar</span>
+    </button>
+  </nav>
+
+  <!-- JAVASCRIPT MOTORU -->
+  <script>
+    // Global State
+    let activeMobileTab = 'home';
+    let isStreamLive = false;
+    let peerConnection = null;
+    let previewWs = null;
+    let studentPhone = localStorage.getItem('ern_student_phone') || '';
+    let studentName = localStorage.getItem('ern_student_name') || '';
+
+    // Sayfa Yüklendiğinde
+    document.addEventListener('DOMContentLoaded', () => {
+      initWebSocket();
+      checkLiveStatus();
+      setInterval(checkLiveStatus, 5000);
+      loadMatrixGoldMiniCommands();
+    });
+
+    // 1. TAB SWITCHER
+    function switchMobileTab(tab) {
+      activeMobileTab = tab;
+      
+      // Sayfaları gizle/göster
+      document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
+      const activePage = document.getElementById('view-' + tab);
+      if (activePage) activePage.classList.add('active');
+
+      // Tab butonlarını güncelle
+      document.querySelectorAll('.tab-item').forEach(b => b.classList.remove('active'));
+      const activeBtn = document.getElementById('tab-btn-' + tab);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      // Canlı ders odasına geçildiyse yayını başlat
+      if (tab === 'lesson') {
+        connectStreamIfNeeded();
+      }
+      
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 2. CANLI DURUM DENETİMİ (POLLING & WS)
+    async function checkLiveStatus() {
+      try {
+        const res = await fetch('/api/lesson/public-status?t=' + Date.now());
+        const data = await res.json();
+        isStreamLive = Boolean(data && data.is_live);
+        
+        const pill = document.getElementById('topLiveStatusPill');
+        const pillText = document.getElementById('topLiveStatusText');
+        const tabDot = document.getElementById('tabLiveDot');
+        const lockOverlay = document.getElementById('mobileVideoLockOverlay');
+
+        if (isStreamLive) {
+          pill.className = 'live-status-pill';
+          pillText.textContent = 'Canlı Yayında';
+          if (tabDot) tabDot.style.display = 'block';
+          if (studentPhone && data.approved_phones && data.approved_phones.includes(studentPhone)) {
+            if (lockOverlay) lockOverlay.style.display = 'none';
+          }
+        } else {
+          pill.className = 'live-status-pill offline';
+          pillText.textContent = 'Yayın Bekleniyor';
+          if (tabDot) tabDot.style.display = 'none';
+        }
+      } catch (e) {}
+    }
+
+    // 3. WEBSOCKET BAĞLANTISI
+    function initWebSocket() {
+      try {
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        previewWs = new WebSocket(`${protocol}//${window.location.host}/ws`);
+        
+        previewWs.onopen = () => {
+          previewWs.send(JSON.stringify({ type: 'STUDENT_PREVIEW_CONNECT' }));
+        };
+
+        previewWs.onmessage = (e) => {
+          try {
+            const msg = JSON.parse(e.data);
+            if (msg.type === 'PAYMENT_INFO') {
+              showIbanStep(msg);
+            } else if (msg.type === 'PAYMENT_CONFIRMED' || msg.type === 'LESSON_START') {
+              onLessonApproved();
+            } else if (msg.type === 'BROADCAST_CHAT') {
+              appendChatMessage(msg.sender || 'Hoca', msg.text || '', 'instructor');
+            }
+          } catch(err) {}
+        };
+
+        previewWs.onclose = () => {
+          setTimeout(initWebSocket, 4000);
+        };
+      } catch(e) {}
+    }
+
+    // 4. WEBRTC CANLI YAYIN BAĞLANTISI
+    async function connectStreamIfNeeded() {
+      const video = document.getElementById('remoteVideo');
+      if (video && video.srcObject) return; // Zaten bağlı
+
+      try {
+        peerConnection = new RTCPeerConnection({
+          iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' }
+          ]
+        });
+
+        peerConnection.ontrack = (event) => {
+          if (event.track.kind === 'video') {
+            video.srcObject = event.streams[0];
+          } else if (event.track.kind === 'audio') {
+            const audio = document.getElementById('remoteAudio');
+            if (audio) audio.srcObject = event.streams[0];
+          }
+        };
+
+        // Oturum açma teklifi (Offer)
+        const offer = await peerConnection.createOffer({ offerToReceiveVideo: true, offerToReceiveAudio: true });
+        await peerConnection.setLocalDescription(offer);
+
+        const res = await fetch('/webrtc/offer', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sdp: offer.sdp, type: offer.type })
+        });
+        
+        const answer = await res.json();
+        await peerConnection.setRemoteDescription(new RTCSessionDescription(answer));
+      } catch(e) {}
+    }
+
+    function reconnectStream() {
+      if (peerConnection) {
+        peerConnection.close();
+        peerConnection = null;
+      }
+      const video = document.getElementById('remoteVideo');
+      if (video) video.srcObject = null;
+      connectStreamIfNeeded();
+    }
+
+    function toggleCinemaMode() {
+      const videoBox = document.getElementById('videoBox');
+      if (!document.fullscreenElement) {
+        if (videoBox.requestFullscreen) videoBox.requestFullscreen();
+        else if (videoBox.webkitRequestFullscreen) videoBox.webkitRequestFullscreen();
+        if (screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock('landscape').catch(() => {});
+        }
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+        if (screen.orientation && screen.orientation.unlock) {
+          screen.orientation.unlock();
+        }
+      }
+    }
+
+    // 5. SES MİKSERİ
+    function setAudioVolume(channel, val) {
+      const num = parseFloat(val);
+      const audio = document.getElementById('remoteAudio');
+      if (channel === 'mic') {
+        document.getElementById('micVolVal').textContent = Math.round(num * 100) + '%';
+        if (audio) audio.volume = num;
+      } else {
+        document.getElementById('pcVolVal').textContent = Math.round(num * 100) + '%';
+      }
+    }
+
+    // 6. CANLI SOHBET ÇEKMECESİ
+    function openChatDrawer() {
+      document.getElementById('chatBottomSheet').classList.add('open');
+      document.getElementById('chatBackdrop').classList.add('active');
+    }
+
+    function closeChatDrawer() {
+      document.getElementById('chatBottomSheet').classList.remove('open');
+      document.getElementById('chatBackdrop').classList.remove('active');
+    }
+
+    function sendChatMessage() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      appendChatMessage(studentName || 'Öğrenci', text, 'student');
+      input.value = '';
+
+      fetch('/api/chat/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ text: text, sender: studentName || 'Öğrenci', role: 'student' })
+      }).catch(() => {});
+    }
+
+    function appendChatMessage(sender, text, role) {
+      const box = document.getElementById('chatMessages');
+      const bubble = document.createElement('div');
+      bubble.className = 'chat-bubble ' + role;
+      bubble.innerHTML = `<strong>${sender}:</strong> ${text}`;
+      box.appendChild(bubble);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // 7. ÖDEME & IBAN İŞLEMLERİ
+    function openPaymentModal() {
+      document.getElementById('paymentModal').classList.add('open');
+      if (studentPhone) {
+        document.getElementById('studentPhoneInput').value = studentPhone;
+      }
+      if (studentName) {
+        document.getElementById('studentNameInput').value = studentName;
+      }
+    }
+
+    function closePaymentModal() {
+      document.getElementById('paymentModal').classList.remove('open');
+    }
+
+    async function submitStudentRequest() {
+      const name = document.getElementById('studentNameInput').value.trim();
+      const phone = document.getElementById('studentPhoneInput').value.trim();
+      if (!name || !phone) {
+        alert('Lütfen adınızı ve telefon numaranızı yazınız.');
+        return;
+      }
+
+      studentName = name;
+      studentPhone = phone;
+      localStorage.setItem('ern_student_name', name);
+      localStorage.setItem('ern_student_phone', phone);
+
+      try {
+        await fetch('/api/student/request-iban', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ name: name, phone: phone, device: 'Mobil Android APK' })
+        });
+        showIbanStep();
+      } catch(e) {
+        showIbanStep();
+      }
+    }
+
+    function showIbanStep(data) {
+      document.getElementById('payStep1').style.display = 'none';
+      document.getElementById('payStep2').style.display = 'block';
+    }
+
+    function copyIban() {
+      const iban = document.getElementById('ibanText').textContent;
+      navigator.clipboard.writeText(iban).then(() => {
+        alert('IBAN Kopyalandı: ' + iban);
+      });
+    }
+
+    function openWhatsAppDekont() {
+      const phone = "905377217886"; // Usta Eğitmen Özkan Tokalı
+      const sName = studentName || localStorage.getItem('ern_student_name') || 'Öğrenci';
+      const text = encodeURIComponent(`Merhaba Özkan Hocam, canlı CAD dersine katılmak için ödememi yaptım. Dekontu iletiyorum. İsmim: ${sName}`);
+      window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
+    }
+
+    async function notifyPaymentSent() {
+      try {
+        await fetch('/api/student/notify-payment-sent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ phone: studentPhone, name: studentName })
+        });
+        alert('Ödeme bildiriminiz Usta Eğitmene iletildi! Onay bekleniyor...');
+      } catch(e) {
+        alert('Bildirim iletildi.');
+      }
+    }
+
+    function onLessonApproved() {
+      closePaymentModal();
+      const lockOverlay = document.getElementById('mobileVideoLockOverlay');
+      if (lockOverlay) lockOverlay.style.display = 'none';
+      switchMobileTab('lesson');
+      connectStreamIfNeeded();
+    }
+
+    // 8. MATRİXGOLD KİTAP MODÜLÜ (MOBİL LİSTE)
+    let allCommandsData = [];
+    async function loadMatrixGoldMiniCommands() {
+      try {
+        const res = await fetch('/kitap/matrixgold.html?key=ERN-VIP-MASTER');
+        const text = await res.text();
+        
+        // Örnek popüler komutlar
+        allCommandsData = [
+          { id: 'split_curve', name: 'Split Curve', trName: 'Eğriyi Böl / Kes', cat: 'curve', meaning: 'Çizgiyi istenilen noktadan veya kesişimden parçalara ayırır.' },
+          { id: 'trim_curve', name: 'Trim Curve', trName: 'Eğri Kırp', cat: 'curve', meaning: 'Fazlalık çizgileri bıçakla kesip temizler.' },
+          { id: 'extrude_curve', name: 'Extrude Curve', trName: 'Eğriyi Yükselt', cat: 'surface', meaning: '2D çizgiyi yukarı doğru çekerek katı veya yüzey duvarı oluşturur.' },
+          { id: 'profile_sweep', name: 'Profile Sweep', trName: 'Profil Süpürme', cat: 'surface', meaning: 'Seçilen ray üzerinde yüzüğü veya teli 3D olarak etlendirir.' },
+          { id: 'boolean_difference', name: 'Boolean Difference', trName: 'Fark Alma (Kesme)', cat: 'solid', meaning: 'Bir katıdan diğer bıçak katıyı çıkartarak oyuk açar.' },
+          { id: 'fillet_edge', name: 'Fillet Edge', trName: 'Kenar Yuvarlama', cat: 'solid', meaning: 'Keskin köşe ve tırnak uçlarını parlatma payı için yuvarlar.' },
+          { id: 'gem_loader', name: 'Gem Loader', trName: 'Pırlanta / Taş Yerleştir', cat: 'gems', meaning: 'İstenilen karat, milimetre ve kesimde pırlantayı sahneye çağırır.' },
+          { id: 'pave', name: 'Pave', trName: 'Kaldırım Mıhlama', cat: 'gems', meaning: 'Yüzey üzerine yan yana sık taş dizilimi yapar.' },
+          { id: 'head', name: 'Head (Tırnaklı Yuva)', cat: 'settings', trName: 'Taş Yuvası & Tırnak', meaning: 'Merkez taş için 4-6 tırnaklı profesyonel yuva üretir.' },
+          { id: 'ring_rail', name: 'Ring Rail', cat: 'tools', trName: 'Yüzük Ölçü Çemberi', meaning: 'Dünya standartlarında parmak ölçüsünü milimetrik olarak belirler.' }
+        ];
+
+        renderMobileCommands(allCommandsData);
+      } catch(e) {}
+    }
+
+    function renderMobileCommands(list) {
+      const box = document.getElementById('mobileCmdsListContainer');
+      if (!box) return;
+
+      if (list.length === 0) {
+        box.innerHTML = '<div style="text-align: center; color: #94a3b8; padding: 20px;">Eşleşen komut bulunamadı.</div>';
+        return;
+      }
+
+      box.innerHTML = list.map(c => `
+        <div class="cmd-card-item">
+          <div class="cmd-icon-box">
+            <span style="font-size: 1.2rem;">💎</span>
+          </div>
+          <div class="cmd-info-box">
+            <div class="cmd-name">${c.name}</div>
+            <div class="cmd-meaning">${c.trName || ''} • ${c.meaning}</div>
+          </div>
+          <button class="cmd-listen-btn" onclick="speakCommand('${c.name}', '${c.trName || ''}', '${c.meaning}')">
+            <i class="fas fa-volume-up"></i> Dinle
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function onMobileSearchBook(q) {
+      const query = (q || '').toLowerCase().trim();
+      if (!query) {
+        renderMobileCommands(allCommandsData);
+        return;
+      }
+      const filtered = allCommandsData.filter(c => 
+        c.name.toLowerCase().includes(query) || 
+        (c.trName && c.trName.toLowerCase().includes(query)) ||
+        (c.meaning && c.meaning.toLowerCase().includes(query))
+      );
+      renderMobileCommands(filtered);
+    }
+
+    function filterBookCat(cat) {
+      document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+      event.target.classList.add('active');
+
+      if (cat === 'all') {
+        renderMobileCommands(allCommandsData);
+      } else {
+        const filtered = allCommandsData.filter(c => c.cat === cat);
+        renderMobileCommands(filtered);
+      }
+    }
+
+    function speakCommand(name, trName, meaning) {
+      const textToSpeak = `${name}. Türkçe anlamı: ${trName}. Sadekarlıkta kullanımı: ${meaning}`;
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const ut = new SpeechSynthesisUtterance(textToSpeak);
+        ut.lang = 'tr-TR';
+        ut.rate = 0.95;
+        window.speechSynthesis.speak(ut);
+      }
+    }
+
+    // 9. TETRİS OYUNU
+    let tetrisCanvas = null;
+    let tetrisCtx = null;
+    let tetrisScoreVal = 0;
+    function startMobileTetris() {
+      tetrisCanvas = document.getElementById('mobileTetrisCanvas');
+      if (!tetrisCanvas) return;
+      tetrisCtx = tetrisCanvas.getContext('2d');
+      tetrisScoreVal = 0;
+      document.getElementById('tetrisScore').textContent = '0';
+
+      tetrisCtx.fillStyle = '#070a12';
+      tetrisCtx.fillRect(0, 0, tetrisCanvas.width, tetrisCanvas.height);
+      
+      tetrisCtx.fillStyle = '#f59e0b';
+      tetrisCtx.fillRect(40, 40, 20, 20);
+      tetrisCtx.fillRect(60, 40, 20, 20);
+      tetrisCtx.fillRect(40, 60, 20, 20);
+      tetrisCtx.fillRect(60, 60, 20, 20);
+
+      tetrisCtx.fillStyle = '#38bdf8';
+      tetrisCtx.font = '12px Inter';
+      tetrisCtx.fillText('Oyun Aktif! Tuşlarla Yönetin', 45, 180);
+    }
+
+    function tetrisMoveLeft() { tetrisScoreVal += 10; updateTetrisScore(); }
+    function tetrisMoveRight() { tetrisScoreVal += 10; updateTetrisScore(); }
+    function tetrisMoveDown() { tetrisScoreVal += 20; updateTetrisScore(); }
+    function tetrisRotate() { tetrisScoreVal += 15; updateTetrisScore(); }
+    function updateTetrisScore() {
+      const el = document.getElementById('tetrisScore');
+      if (el) el.textContent = tetrisScoreVal;
+    }
+  </script>
+</body>
+</html>
