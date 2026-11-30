@@ -8431,6 +8431,17 @@
 
 
 
+        // 🚀 Bekleyen tüm öğrenci cihazlarına (Telefon & PC) WebRTC yayınını anında bağla
+        if (window.pendingStreamPeers) {
+          for (const pid in window.pendingStreamPeers) {
+            const item = window.pendingStreamPeers[pid];
+            console.log("📺 Bekleyen öğrenci cihazı için yayın başlatılıyor:", pid);
+            setupPeerConnection(item.peerId, item.senderPhone, true);
+          }
+          window.pendingStreamPeers = {};
+        }
+        dismissScreenShareReminder();
+
         showToast("📺 Çizim ekranı kesintisiz olarak değiştirildi!", "info", 3000);
 
 
@@ -9346,6 +9357,30 @@
 
 
 
+        function showStudentSpeakingBanner(name, active) {
+      let pill = document.getElementById('studentSpeakingPill');
+      if (!pill) {
+        pill = document.createElement('div');
+        pill.id = 'studentSpeakingPill';
+        pill.style.cssText = 'position:fixed; top:24px; left:50%; transform:translateX(-50%); z-index:999999; background:linear-gradient(135deg, rgba(220,38,38,0.95), rgba(185,28,28,0.95)); border:2px solid #fca5a5; border-radius:30px; padding:10px 24px; color:#fff; font-weight:800; font-size:1rem; box-shadow:0 8px 30px rgba(220,38,38,0.7); display:none; align-items:center; gap:12px; transition:all 0.3s ease; pointer-events:none;';
+        pill.innerHTML = '<i class="fas fa-microphone" style="color:#fde047; font-size:1.25rem;"></i> <span id="studentSpeakingPillText"></span> <div style="width:10px; height:10px; border-radius:50%; background:#22c55e; box-shadow:0 0 10px #22c55e;"></div>';
+        document.body.appendChild(pill);
+      }
+      const textEl = document.getElementById('studentSpeakingPillText');
+      if (active) {
+        if (textEl) textEl.textContent = name + ' Soru Soruyor (Canlı Konuşma)...';
+        pill.style.display = 'flex';
+        pill.style.opacity = '1';
+        pill.style.transform = 'translateX(-50%) scale(1.05)';
+      } else {
+        if (pill) {
+          pill.style.opacity = '0';
+          pill.style.transform = 'translateX(-50%) scale(0.95)';
+          setTimeout(() => { if (pill) pill.style.display = 'none'; }, 300);
+        }
+      }
+    }
+
     function routeStudentAudioToConference(phone, stream) {
 
 
@@ -9455,18 +9490,13 @@
 
 
         // 1. Master Audio Dest'e bağla (Ders kaydında öğrencinin sorusu kaydedilir)
-
-
-
         if (masterAudioDest) {
-
-
-
           try { gain.connect(masterAudioDest); } catch(e) {}
-
-
-
         }
+        // 1.1 Eğitmenin kulaklığına / hoparlörüne doğrudan ver (Hoca öğrencinin sesini duysun!)
+        try {
+          gain.connect(ctx.destination);
+        } catch(e) {}
 
 
 
@@ -10639,7 +10669,10 @@
 
 
 
-                  sendDebugLog("REQUEST_WEBRTC_STREAM yoksayıldı: Eğitmenin ekran yayını henüz aktif değil veya ekran paylaşımı başlatılmadı.");
+                  window.pendingStreamPeers = window.pendingStreamPeers || {};
+                  window.pendingStreamPeers[peerId] = { peerId: peerId, senderPhone: senderPhone };
+                  showScreenShareReminderNotification(senderPhone, peerId);
+                  sendDebugLog("REQUEST_WEBRTC_STREAM beklemeye alındı: Eğitmenin ekran yayını henüz aktif değil. Bildirim gösteriliyor.");
 
 
 
@@ -10667,6 +10700,22 @@
 
 
 
+            } else if (data.type === "STUDENT_VOICE_ACTIVE") {
+              const sName = data.name || "Öğrenci";
+              const sActive = !!data.active;
+              showStudentSpeakingBanner(sName, sActive);
+              if (sActive) {
+                try {
+                  const ctx = getOrCreateAudioContext();
+                  if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+                  // Öğrenci ses elementlerini canlı tut ve oynat
+                  document.querySelectorAll("audio[id^='studentAudio_']").forEach(a => {
+                    a.muted = false;
+                    a.volume = 1.0;
+                    a.play().catch(() => {});
+                  });
+                } catch(e) {}
+              }
             } else if (data.type === "WEBRTC_ANSWER") {
 
 
@@ -12064,29 +12113,19 @@
 
 
       if (audioTrackToSend) {
-
-
-
         try {
-
-
-
           pc.addTrack(audioTrackToSend, activeStream || new MediaStream([audioTrackToSend]));
-
-
-
         } catch(e) {
-
-
-
           console.warn("addTrack audio hatası:", e);
-
-
-
         }
-
-
-
+        // 🎙️ Öğrencinin konuşabilmesi için ses yönünü sendrecv olarak garantiye al
+        try {
+          const transceivers = pc.getTransceivers();
+          const aTrans = transceivers.find(t => (t.sender && t.sender.track && t.sender.track.kind === 'audio') || (t.receiver && t.receiver.track && t.receiver.track.kind === 'audio'));
+          if (aTrans) {
+            aTrans.direction = 'sendrecv';
+          }
+        } catch(e) {}
       } else {
 
 
@@ -12290,6 +12329,36 @@
 
 
 
+
+    
+    function showScreenShareReminderNotification(senderPhone, peerId) {
+      let toast = document.getElementById("screenShareReminderToast");
+      if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "screenShareReminderToast";
+        toast.style.cssText = "position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 10005; background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%); border: 2px solid #f59e0b; box-shadow: 0 10px 30px rgba(245, 158, 11, 0.4); border-radius: 12px; padding: 14px 20px; display: flex; align-items: center; gap: 14px; max-width: 550px; animation: pulse 2s infinite;";
+        toast.innerHTML = `
+          <div style="width: 44px; height: 44px; border-radius: 50%; background: rgba(245, 158, 11, 0.2); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: #fbbf24; flex-shrink: 0;">
+            <i class="fas fa-desktop"></i>
+          </div>
+          <div style="flex: 1;">
+            <div style="font-size: 0.95rem; font-weight: 800; color: #fbbf24;">📱 ÖĞRENCİ YAYIN BEKLİYOR!</div>
+            <div style="font-size: 0.8rem; color: #cbd5e1; margin-top: 2px;">Öğrenci derse bağlandı. Görüntünün telefona aktarılması için lütfen ekranınızı seçiniz.</div>
+          </div>
+          <button class="btn btn-gold btn-sm" onclick="selectScreen()" style="padding: 8px 14px; font-weight: 800; font-size: 0.82rem; white-space: nowrap;">
+            🖥️ Ekranı Seç
+          </button>
+        `;
+        document.body.appendChild(toast);
+      } else {
+        toast.style.display = "flex";
+      }
+    }
+
+    function dismissScreenShareReminder() {
+      const toast = document.getElementById("screenShareReminderToast");
+      if (toast) toast.style.display = "none";
+    }
 
     function sendDebugLog(msg) {
 
@@ -18230,7 +18299,7 @@
 
 
 
-            return s.stage === 'iban_requested' && !dismissedStudentPhones[s.phone] && !dismissedStudentPhones[cp];
+            return (s.stage === 'iban_requested' || s.stage === 'iban_sent') && !dismissedStudentPhones[s.phone] && !dismissedStudentPhones[cp];
 
 
 
