@@ -1,47 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <base href="/kitap/">
-  <script>
-      // ⛔ ANTI-TAMPER: DOGRUDAN DOSYA KONUMUNDAN CALISTIRMAYI ENGELLEME GUVENLIGI
-  (function() {
-    const isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1" || window.location.hostname.startsWith("192.168.") || window.location.hostname.startsWith("10.");
-    const isCloud = window.location.hostname.endsWith("erntasarim.com") || window.location.hostname.endsWith("trycloudflare.com") || window.location.hostname.endsWith("vercel.app");
-    const isAllowedHost = isLocal || isCloud || (window.location.protocol.startsWith("http"));
-    if (window.location.protocol === "file:" || !isAllowedHost) {
-      if (window.location.protocol === "file:") {
-        try { window.stop(); } catch(e) {}
-        document.documentElement.innerHTML = `
-          <head><title>Erişim Engellendi | ERN Tasarım</title><meta charset="utf-8"></head>
-          <body style="margin:0; background:#090d16; color:#fff; font-family:sans-serif; display:flex; align-items:center; justify-content:center; height:100vh; text-align:center; padding:20px; box-sizing:border-box;">
-            <div style="background:#0f172a; border:2px solid #ef4444; border-radius:24px; padding:36px 28px; max-width:520px; box-shadow:0 0 50px rgba(239,68,68,0.35);">
-              <div style="font-size:3.5rem; margin-bottom:14px;">⛔</div>
-              <h2 style="color:#ef4444; font-size:1.35rem; font-weight:800; margin:0 0 10px 0;">DOĞRUDAN DOSYA ERİŞİMİ ENGELLENDİ</h2>
-              <p style="color:#cbd5e1; font-size:0.92rem; line-height:1.6; margin:0 0 20px 0;">
-                <b>MatrixGold & Rhino 3D Dijital Eğitim Kitabı</b> telif hakları ile korunmaktadır. Dosya konumundan doğrudan <code>index.html</code> açılarak kitap içeriğine erişilemez.
-              </p>
-              <div style="background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); border-radius:12px; padding:12px; font-size:0.84rem; color:#fca5a5;">
-                🔒 Lütfen masaüstünüzdeki <b>ERN Öğrenci Atölyesi</b> programını çalıştırınız.
-              </div>
-            </div>
-          
-  <!-- 📌 HER ZAMAN EKRANDA KALAN 'PANELE / DERSE DÖN' YÜZEN BUTONU -->
-  <div class="no-print fixed bottom-5 right-5 z-40">
-    <button type="button" onclick="returnToStudentPanel(event)"
-            class="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-900/95 hover:bg-slate-800 text-amber-400 border border-amber-500/50 shadow-2xl backdrop-blur-md font-bold text-xs hover:scale-105 active:scale-95 transition-all cursor-pointer group">
-      <span class="text-base group-hover:-translate-x-1 transition-transform">⬅️</span>
-      <span class="font-extrabold text-white">Öğrenci Paneline Dön</span>
-    </button>
-  </div>
-
-</body>
-        `;
-        throw new Error("Direct file access blocked");
-      }
-    }
-  })();
-  </script>
-
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MatrixGold Dijital Kitap - erntasarim.com</title>
@@ -27755,9 +27714,9 @@ window.findManufacturingCommand = findManufacturingCommand;
         padding: 6px !important;
       }
       header.no-print {
-        padding: 10px 12px !important;
-        border-radius: 14px !important;
-        margin-bottom: 8px !important;
+        padding: 8px 10px !important;
+        border-radius: 12px !important;
+        margin-bottom: 6px !important;
       }
       #ui-digital-sub, #lang-selector-btn span.font-bold {
         display: none !important;
@@ -27766,8 +27725,8 @@ window.findManufacturingCommand = findManufacturingCommand;
         overflow-x: auto !important;
         flex-wrap: nowrap !important;
         -webkit-overflow-scrolling: touch !important;
-        padding-bottom: 8px !important;
-        gap: 6px !important;
+        padding-bottom: 6px !important;
+        gap: 4px !important;
       }
       #matrix-top-ribbon button {
         flex-shrink: 0 !important;
@@ -27776,18 +27735,117 @@ window.findManufacturingCommand = findManufacturingCommand;
       #inspector-btn-speak {
         width: 100% !important;
         justify-content: center !important;
-        padding: 12px 16px !important;
-        font-size: 0.95rem !important;
+        padding: 8px 12px !important;
+        font-size: 0.82rem !important;
         font-weight: 800 !important;
-        border-radius: 12px !important;
+        border-radius: 10px !important;
         background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
         color: #ffffff !important;
-        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4) !important;
-        margin-top: 6px !important;
+        box-shadow: 0 3px 10px rgba(16, 185, 129, 0.35) !important;
+        margin-top: 4px !important;
       }
       .cmd-listen-btn {
-        padding: 6px 12px !important;
-        font-size: 0.8rem !important;
+        padding: 3px 7px !important;
+        font-size: 0.68rem !important;
+      }
+
+      /* 📱 1. MATRIXGOLD KOMUT BUTONLARINI TELEFONDA %50 KÜÇÜLTME */
+      :root {
+        --mg-btn-min-w: 52px !important;
+        --mg-btn-h: 58px !important;
+        --mg-icon-h: 44px !important;
+      }
+      .mg-ribbon-btn,
+      .mg-subtool-btn {
+        min-width: 52px !important;
+        height: 58px !important;
+        padding: 2px 3px !important;
+        border-radius: 8px !important;
+        border-width: 1.5px !important;
+      }
+      .mg-ribbon-btn img,
+      .mg-subtool-btn img {
+        height: 40px !important;
+      }
+      .mg-ribbon-btn.has-title,
+      .mg-subtool-btn.has-title {
+        padding: 3px 2px 3px 2px !important;
+      }
+      .mg-ribbon-btn.has-title img,
+      .mg-ribbon-btn:has(.mg-btn-title) img,
+      .mg-subtool-btn.has-title img,
+      .mg-subtool-btn:has(.mg-btn-title) img {
+        height: 26px !important;
+      }
+      .mg-btn-title {
+        font-size: 8.5px !important;
+        line-height: 1.1 !important;
+      }
+      .mg-flyout-badge {
+        font-size: 7.5px !important;
+        padding: 0 3px !important;
+        line-height: 10px !important;
+        top: -3px !important;
+        right: -3px !important;
+      }
+
+      /* 📱 2. KOMUT AÇIKLAMA KARTLARINI %50 KÜÇÜLTME (EKRAN AŞAĞIYA UZAMASIN) */
+      div[id$="-menu-list"] {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 5px !important;
+      }
+      div[id$="-menu-list"] > div,
+      div[id^="row-"] {
+        padding: 5px 8px !important;
+        border-radius: 8px !important;
+        margin-bottom: 0 !important;
+      }
+      div[id^="row-"] > div:first-child {
+        gap: 4px !important;
+        margin-bottom: 2px !important;
+      }
+      div[id^="row-"] .font-extrabold {
+        font-size: 0.76rem !important;
+        line-height: 1.15 !important;
+      }
+      div[id^="row-"] span.text-emerald-300 {
+        font-size: 0.62rem !important;
+        padding: 1px 5px !important;
+        border-radius: 4px !important;
+        line-height: 1.2 !important;
+      }
+      div[id^="row-"] button.cmd-listen-btn {
+        padding: 2px 6px !important;
+        font-size: 0.65rem !important;
+        border-radius: 5px !important;
+        gap: 2px !important;
+      }
+      div[id^="row-"] p {
+        font-size: 0.72rem !important;
+        line-height: 1.35 !important;
+        margin-top: 2px !important;
+      }
+
+      /* 📱 3. BÖLÜM VE GÖRSEL PANELLERİNİ TELEFONDA DARALTMA */
+      section[id^="sec-"] {
+        gap: 8px !important;
+        margin-bottom: 14px !important;
+      }
+      section[id^="sec-"] > div.lg\:col-span-4 {
+        padding: 8px 10px !important;
+        border-radius: 12px !important;
+        space-y: 8px !important;
+      }
+      section[id^="sec-"] .rounded-xl.overflow-hidden {
+        padding: 6px !important;
+        border-radius: 10px !important;
+      }
+      section[id^="sec-"] .rounded-xl.overflow-hidden img {
+        max-height: 190px !important;
+        width: auto !important;
+        object-fit: contain !important;
+        margin: 0 auto !important;
       }
     }
     @media print {
@@ -31344,10 +31402,13 @@ let currentLang = "tr";
     // =========================================================================
     // DİNAMİK KOMUT BUTONU BOYUTU (ZOOM / SCALE) DENETLEYİCİSİ
     // =========================================================================
-    let currentButtonScale = 2.6; // Varsayılan: bir tık daha büyük!
+    const isMobileViewport = (typeof window !== 'undefined' && window.innerWidth <= 768);
+    let currentButtonScale = isMobileViewport ? 1.3 : 2.6; // 📱 Telefonda %50 kompakt başlangıç
 
     function applyButtonScale(scale) {
-      currentButtonScale = Math.min(Math.max(scale, 1.4), 3.6);
+      const isMob = (typeof window !== 'undefined' && window.innerWidth <= 768);
+      const minS = isMob ? 0.9 : 1.4;
+      currentButtonScale = Math.min(Math.max(scale, minS), 3.6);
       currentButtonScale = Math.round(currentButtonScale * 10) / 10;
       try {
         localStorage.setItem("mg_button_scale", currentButtonScale);
@@ -31385,9 +31446,12 @@ let currentLang = "tr";
     }
 
     try {
+      const isMob = (typeof window !== 'undefined' && window.innerWidth <= 768);
       const savedScale = parseFloat(localStorage.getItem("mg_button_scale"));
-      if (savedScale && savedScale >= 1.4 && savedScale <= 3.6) {
+      if (savedScale && savedScale >= (isMob ? 0.9 : 1.4) && savedScale <= 3.6) {
         currentButtonScale = savedScale;
+      } else if (isMob) {
+        currentButtonScale = 1.3;
       }
     } catch (e) {}
     setTimeout(() => applyButtonScale(currentButtonScale), 50);
