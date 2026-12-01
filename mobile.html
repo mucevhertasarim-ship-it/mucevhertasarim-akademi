@@ -7,6 +7,8 @@
   <meta name="theme-color" content="#060913">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ERN Akademi">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <title>📱 ERN Akademi | Öğrenci Mobil Atölyesi</title>
 
   <!-- Google Fonts: Outfit & Inter -->
@@ -1442,7 +1444,7 @@
       </div>
     </div>
     <div style="display: flex; align-items: center; gap: 8px;">
-      <div id="topLiveStatusPill" class="live-status-pill offline" onclick="switchMobileTab('lesson')" title="Canlı Ders Durumu">
+      <div id="topLiveStatusPill" class="live-status-pill offline" onclick="requestEnterLesson()" title="Canlı Ders Durumu">
         <div class="pulse-dot"></div>
         <span id="topLiveStatusText">🔴 Yayın Bekleniyor</span>
       </div>
@@ -1671,7 +1673,7 @@
           <p style="font-size: 0.78rem; color: #cbd5e1; max-width: 300px; line-height: 1.45; margin-bottom: 14px;">
             Usta Eğitmen stüdyoda yayını başlattığında ekranınız otomatik bağlanır. Derse hemen katılmak için:
           </p>
-          <button class="btn-mobile btn-gold" onclick="openPaymentModal()" style="max-width: 280px;">
+          <button class="btn-mobile btn-gold" onclick="requestEnterLesson()" style="max-width: 280px;">
             <i class="fas fa-gem"></i> Canlı Derse Katıl ➔
           </button>
         </div>
@@ -1795,7 +1797,7 @@
       <i class="fas fa-home"></i>
       <span>Masa</span>
     </button>
-    <button type="button" class="tab-item" id="tab-btn-lesson" onclick="switchMobileTab('lesson')">
+    <button type="button" class="tab-item" id="tab-btn-lesson" onclick="requestEnterLesson()">
       <i class="fas fa-video"></i>
       <span>Ders Odası</span>
       <span class="live-badge-dot" id="tabLiveDot" style="display: none;"></span>
@@ -2030,6 +2032,56 @@
           </button>
         </div>
       </div>
+      <!-- ADIM 4: BUGÜNKÜ ÖDEMESİ GEÇERLİ OLAN ÖĞRENCİ TEKRAR DERSE GİRİŞ TALEBİ -->
+      <div id="payRejoinState" style="display: none; text-align: center; padding: 14px 6px;">
+        <div style="width: 58px; height: 58px; border-radius: 50%; background: rgba(16,185,129,0.15); border: 2px solid #10b981; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 1.6rem; color: #34d399;">
+          <i class="fas fa-hand-paper"></i>
+        </div>
+        <h4 style="font-family: 'Outfit', sans-serif; font-size: 1.15rem; font-weight: 800; color: #fff; margin-bottom: 6px;">
+          Özkan Hoca'dan Derse Katılma Onayı
+        </h4>
+        <p style="font-size: 0.82rem; color: #cbd5e1; line-height: 1.45; margin-bottom: 12px;">
+          Bugünkü ders katılımınız kayıtlıdır. Canlı derse katılmak için eğitmeniniz Özkan Hoca'ya onay talebi gönderiniz:
+        </p>
+        
+        <div style="background: rgba(0,0,0,0.45); border: 1px solid rgba(16,185,129,0.3); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; text-align: left; font-size: 0.8rem;">
+          <div style="color: #94a3b8;">Öğrenci: <strong id="rejoinStudentName" style="color: #fff;">Değerli Öğrencimiz</strong></div>
+          <div style="margin-top: 4px; color: #94a3b8;">Durum: <strong style="color: #34d399;">✅ Bugünkü Katılım Onaylı</strong></div>
+        </div>
+
+        <button class="btn-mobile btn-gold" onclick="sendStudentRejoinRequest()" style="width: 100%; margin-bottom: 10px; font-size: 0.88rem; padding: 12px;">
+          <i class="fas fa-paper-plane"></i> Hocadan Derse Katılma Talebi Gönder ➔
+        </button>
+
+        <button onclick="resetPaymentModal()" style="background: transparent; border: none; color: #94a3b8; font-size: 0.72rem; text-decoration: underline; cursor: pointer; padding: 4px;">
+          Farklı Numara ile Giriş Yap
+        </button>
+      </div>
+
+      <!-- ADIM 4.5: DERSE KATILMA TALEBİ İLETİLDİ (HOCANIN ONAYLAMASI BEKLENİYOR) -->
+      <div id="payRejoinWaitState" style="display: none; text-align: center; padding: 18px 8px;">
+        <div style="width: 58px; height: 58px; border-radius: 50%; background: rgba(245,158,11,0.15); border: 2px solid #f59e0b; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 1.6rem; color: #fde047;">
+          <i class="fas fa-hourglass-half fa-spin"></i>
+        </div>
+        <h4 style="font-family: 'Outfit', sans-serif; font-size: 1.15rem; font-weight: 800; color: #fff; margin-bottom: 6px;">
+          Katılma Talebiniz Eğitmene İletildi!
+        </h4>
+        <p style="font-size: 0.82rem; color: #cbd5e1; line-height: 1.45; margin-bottom: 14px;">
+          Özkan Hoca stüdyoda onay verdiği anda ders ekranınız otomatik olarak açılacaktır. Lütfen bekleyiniz...
+        </p>
+
+        <div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.45); padding: 8px 16px; border-radius: 20px; font-size: 0.78rem; color: #fde047; font-weight: 700; margin-bottom: 14px;">
+          <span class="pulse-dot" style="background: #f59e0b; width: 8px; height: 8px;"></span>
+          Özkan Hoca Onayı Bekleniyor...
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <button class="btn-mobile btn-secondary" onclick="sendStudentRejoinRequest()" style="width: 100%; font-size: 0.78rem;">
+            <i class="fas fa-redo"></i> Talebi Tekrar İlet
+          </button>
+        </div>
+      </div>
+
 
     </div>
   </div>
@@ -2050,6 +2102,19 @@
 
     function switchMobileTab(tab) {
       if (!tab) tab = 'home';
+      const prevTab = currentActiveTab;
+
+      // GÜVENLİK KİLİDİ: Eğer derse girmeye çalışıyorsa ve henüz bu oturum için hoca onayı yoksa
+      if (tab === 'lesson' && !isLessonApproved) {
+        requestEnterLesson();
+        return;
+      }
+
+      // EĞER DERSTEN ÇIKILIYORSA (Öğrenci dersten ayrıldı):
+      if (prevTab === 'lesson' && tab !== 'lesson') {
+        leaveLessonSession();
+      }
+
       currentActiveTab = tab;
 
       // Açık modal veya çekmece varsa kapat
@@ -2164,9 +2229,23 @@
     }
 
     // 3. CANLI YAYIN DURUMU KONTROLÜ
+    let _lastResolveRetryAt = 0;
     async function checkLiveStatus() {
       try {
-        const res = await fetch(getApiUrl('/api/lesson/public-status'));
+        const isDirectHost = (location.hostname === 'localhost' ||
+                              location.hostname === '127.0.0.1' ||
+                              location.hostname.endsWith('trycloudflare.com') ||
+                              location.port === '8000');
+        if (!isDirectHost && !backendBaseUrl) {
+          await resolveBackendBaseUrl();
+          if (backendBaseUrl) {
+            initMobileWebSocket();
+          } else {
+            return;
+          }
+        }
+        const res = await fetchWithTimeout(getApiUrl('/api/lesson/public-status'), 4000);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         isLive = !!data.is_live;
         if (data.payment_settings) {
@@ -2225,7 +2304,19 @@
             homeTag.textContent = '🔴 Yayın Bekleniyor';
           }
         }
-      } catch(e) {}
+      } catch(e) {
+        // Tünel değiştiyse veya hoca yeni açtıysa arka planda yeni tüneli tekrar ara
+        const nowTs = Date.now();
+        if (nowTs - _lastResolveRetryAt > 6000) {
+          _lastResolveRetryAt = nowTs;
+          const prevUrl = backendBaseUrl;
+          backendBaseUrl = '';
+          const fresh = await resolveBackendBaseUrl();
+          if (fresh && fresh !== prevUrl) {
+            initMobileWebSocket();
+          }
+        }
+      }
     }
 
     // ========================================================
@@ -2234,7 +2325,7 @@
     let ws = null;
     let approvalPollTimer = null;
     let isLessonApproved = false;
-    let backendBaseUrl = (location.protocol === 'file:') ? 'https://arrival-editor-vampire-metal.trycloudflare.com' : '';
+    let backendBaseUrl = '';
     window.updateBackendBaseUrl = function(newUrl) {
       if (newUrl && newUrl.startsWith('http')) {
         const clean = newUrl.replace(/\/+$/, '');
@@ -2247,10 +2338,22 @@
       }
     };
 
+    // iOS Safari (12-18+) ve Android tam uyumlu zaman aşımlı fetch
+    function fetchWithTimeout(url, timeoutMs = 2500) {
+      const controller = new AbortController();
+      const id = setTimeout(() => controller.abort(), timeoutMs);
+      return fetch(url, { cache: 'no-store', signal: controller.signal })
+        .finally(() => clearTimeout(id));
+    }
+
     // Canlı tünel / Cloudflare köprüsünü çöz
     async function resolveBackendBaseUrl() {
-      // Web tarayıcısından (http/https) açıldıysa canlı sunucudayız
-      if (location.protocol === 'http:' || location.protocol === 'https:') {
+      // Doğrudan yerel veya Cloudflare sunucusundaysak ekstra çözmeye gerek yok
+      const isDirect = (location.hostname === 'localhost' || 
+                        location.hostname === '127.0.0.1' || 
+                        location.hostname.endsWith('trycloudflare.com') ||
+                        location.port === '8000');
+      if (isDirect) {
         backendBaseUrl = '';
         return backendBaseUrl;
       }
@@ -2265,54 +2368,92 @@
         }
       }
 
-      // 2. Halihazırda belirlenmiş URL erişilebilir mi hızlı kontrol
+      // 2. Halihazırda belirlenmiş backendBaseUrl erişilebilir mi hızlı kontrol
       if (backendBaseUrl) {
         try {
-          const chk = await fetch(backendBaseUrl + '/api/lesson/public-status', { signal: AbortSignal.timeout(1500) });
+          const chk = await fetchWithTimeout(backendBaseUrl + '/api/lesson/public-status', 2000);
           if (chk.ok) return backendBaseUrl;
         } catch(e) {}
       }
 
-      // 3. Hızlı aday tüneller ve yerel ağ IP dene
-      const candidates = [
-        'https://arrival-editor-vampire-metal.trycloudflare.com',
-        'http://192.168.1.155:8000'
-      ];
+      const candidates = [];
+
+      // 3. ntfy Canlı Köprü Tüneli (Hem v2 hem 2026 kanallarını tam tarar)
+      for (const feed of ['https://ntfy.sh/ern_akademi_bridge_v2/raw?poll=1', 'https://ntfy.sh/ern_tasarim_live_bridge_2026/raw?poll=1']) {
+        try {
+          const ntfyRes = await fetchWithTimeout(feed, 3000);
+          if (ntfyRes.ok) {
+            const text = await ntfyRes.text();
+            const lines = text.trim().split('\n');
+            for (let i = lines.length - 1; i >= 0; i--) {
+              const line = lines[i].trim();
+              let candUrl = '';
+              if (line.startsWith('{')) {
+                try {
+                  const jsonPart = line.substring(0, line.lastIndexOf('}') + 1);
+                  const parsed = JSON.parse(jsonPart);
+                  if (parsed.event !== 'OFFLINE') {
+                    candUrl = parsed.tunnel_url || (parsed.stream_url ? parsed.stream_url.replace(/\/ogrenci.*$/, '') : '');
+                  }
+                } catch(e) {}
+              } else if ((line.startsWith('http://') || line.startsWith('https://')) && line.includes('trycloudflare.com')) {
+                candUrl = line.replace(/\/ogrenci.*$/, '');
+              }
+              if (candUrl && candUrl.startsWith('http')) {
+                candUrl = candUrl.replace(/\/+$/, '');
+                if (!candidates.includes(candUrl)) candidates.push(candUrl);
+                break;
+              }
+            }
+          }
+        } catch(e) {}
+      }
+
+      // 4. live_bridge.json yedeği
+      for (const bUrl of ['/live_bridge.json', 'https://www.erntasarim.com/live_bridge.json']) {
+        try {
+          const res = await fetchWithTimeout(bUrl + '?t=' + Date.now(), 2000);
+          if (res.ok) {
+            const bdata = await res.json();
+            if (bdata && bdata.tunnel_url && bdata.tunnel_url.startsWith('http')) {
+              const clean = bdata.tunnel_url.replace(/\/+$/, '');
+              if (!candidates.includes(clean)) candidates.push(clean);
+            }
+          }
+        } catch(e) {}
+      }
+
+      // 5. Bulunan bulut adaylarını canlılık testinden geçir (ölü linklere asla takılma)
       for (const cand of candidates) {
         try {
-          const res = await fetch(cand + '/api/lesson/public-status', { signal: AbortSignal.timeout(1500) });
+          const res = await fetchWithTimeout(cand + '/api/lesson/public-status', 2500);
           if (res.ok) {
             backendBaseUrl = cand;
-            console.log('✅ Hızlı aday tünel bağlandı:', backendBaseUrl);
+            console.log('✅ Canlı bulut köprüsü doğrulandı:', backendBaseUrl);
             return backendBaseUrl;
           }
         } catch(e) {}
       }
 
-      // 4. ntfy Canlı Köprü Tüneli
-      try {
-        const ntfyRes = await fetch('https://ntfy.sh/ern_tasarim_live_bridge_2026/json?poll=1', { signal: AbortSignal.timeout(2000) });
-        if (ntfyRes.ok) {
-          const text = await ntfyRes.text();
-          const lines = text.trim().split('\n');
-          for (let i = lines.length - 1; i >= 0; i--) {
-            try {
-              const msgObj = JSON.parse(lines[i]);
-              if (msgObj.message) {
-                const parsed = JSON.parse(msgObj.message.split('\n')[0]);
-                if (parsed.tunnel_url) {
-                  backendBaseUrl = parsed.tunnel_url.replace(/\/+$/, '');
-                  console.log('Tunnel adresi ntfy üzerinden canlı çözüldü:', backendBaseUrl);
-                  return backendBaseUrl;
-                }
-              }
-            } catch(err) {}
-          }
+      // 6. Yerel Ağ IP Adayları (Aynı Wi-Fi - sadece http/file ise)
+      if (location.protocol !== 'https:') {
+        const lanCandidates = [
+          'http://192.168.1.176:8000',
+          'http://192.168.1.193:8000'
+        ];
+        for (const cand of lanCandidates) {
+          try {
+            const res = await fetchWithTimeout(cand + '/api/lesson/public-status', 1200);
+            if (res.ok) {
+              backendBaseUrl = cand;
+              console.log('✅ Yerel ağ sunucusu bağlandı:', backendBaseUrl);
+              return backendBaseUrl;
+            }
+          } catch(e) {}
         }
-      } catch(e) {}
+      }
 
-      // 5. Fallback
-      backendBaseUrl = 'http://192.168.1.155:8000';
+      backendBaseUrl = '';
       return backendBaseUrl;
     }
 
@@ -3221,6 +3362,146 @@
     }
 
     // 7. ÖDEME, BİLDİRİM & OTOMATİK HOCA ONAY MOTORU
+    
+    // --- ÖĞRENCİ DERSTEN AYRILMA & TEKRAR KATILMA ONAY MOTORU ---
+    function leaveLessonSession() {
+      isLessonApproved = false;
+      const curPhone = (studentPhone || localStorage.getItem('ern_student_phone') || '').replace(/\D/g, '');
+      const curName = studentName || localStorage.getItem('ern_student_name') || 'Öğrenci';
+      const cid = getStudentClientId();
+
+      // 1. WebRTC video ve ses alıcısını kapat
+      if (peerConnection) {
+        try { peerConnection.close(); } catch(e) {}
+        peerConnection = null;
+      }
+      const vid = document.getElementById('remoteVideo');
+      if (vid) { try { vid.srcObject = null; } catch(e) {} }
+      const aud = document.getElementById('remoteAudio');
+      if (aud) { try { aud.srcObject = null; } catch(e) {} }
+      const overlay = document.getElementById('streamConnectingOverlay');
+      if (overlay) overlay.style.display = 'flex';
+
+      // 2. WebSocket üzerinden hocaya 'Öğrenci dersten ayrıldı' sinyali yolla
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        try {
+          ws.send(JSON.stringify({
+            type: 'STUDENT_LEAVE_LESSON',
+            phone: curPhone,
+            name: curName,
+            client_id: cid
+          }));
+        } catch(e) {}
+      }
+
+      // 3. HTTP üzerinden de dersten ayrılmayı garanti altına al
+      const payload = JSON.stringify({ phone: curPhone, name: curName, client_id: cid });
+      try {
+        if (navigator.sendBeacon) {
+          const blob = new Blob([payload], { type: 'application/json' });
+          navigator.sendBeacon(getApiUrl('/api/student/leave'), blob);
+        } else {
+          fetch(getApiUrl('/api/student/leave'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: payload,
+            keepalive: true
+          }).catch(() => {});
+        }
+      } catch(e) {}
+    }
+
+    function requestEnterLesson() {
+      if (isLessonApproved) {
+        switchMobileTab('lesson');
+        return;
+      }
+
+      const curPhone = (studentPhone || localStorage.getItem('ern_student_phone') || '').replace(/\D/g, '');
+      const isDailyPaid = localStorage.getItem('ern_student_daily_paid') === 'true';
+
+      // Eğer öğrencinin bugünkü ödemesi daha önce onaylandıysa veya DB'de kayıtlıysa:
+      if (curPhone && isDailyPaid) {
+        showRejoinStep();
+      } else {
+        openPaymentModal();
+      }
+    }
+
+    function showRejoinStep() {
+      const pm = document.getElementById('paymentModal');
+      if (pm) pm.style.display = 'flex';
+
+      const s1 = document.getElementById('payStep1');
+      const waitIban = document.getElementById('payIbanWaitState');
+      const s2 = document.getElementById('payStep2');
+      const waitPay = document.getElementById('payWaitingState');
+      const rejoinState = document.getElementById('payRejoinState');
+      const rejoinWait = document.getElementById('payRejoinWaitState');
+
+      if (s1) s1.style.display = 'none';
+      if (waitIban) waitIban.style.display = 'none';
+      if (s2) s2.style.display = 'none';
+      if (waitPay) waitPay.style.display = 'none';
+      if (rejoinWait) rejoinWait.style.display = 'none';
+      if (rejoinState) rejoinState.style.display = 'block';
+
+      const nameEl = document.getElementById('rejoinStudentName');
+      if (nameEl) nameEl.textContent = studentName || localStorage.getItem('ern_student_name') || 'Değerli Öğrencimiz';
+    }
+
+    function showRejoinWaitStep() {
+      const pm = document.getElementById('paymentModal');
+      if (pm) pm.style.display = 'flex';
+
+      const s1 = document.getElementById('payStep1');
+      const waitIban = document.getElementById('payIbanWaitState');
+      const s2 = document.getElementById('payStep2');
+      const waitPay = document.getElementById('payWaitingState');
+      const rejoinState = document.getElementById('payRejoinState');
+      const rejoinWait = document.getElementById('payRejoinWaitState');
+
+      if (s1) s1.style.display = 'none';
+      if (waitIban) waitIban.style.display = 'none';
+      if (s2) s2.style.display = 'none';
+      if (waitPay) waitPay.style.display = 'none';
+      if (rejoinState) rejoinState.style.display = 'none';
+      if (rejoinWait) rejoinWait.style.display = 'block';
+
+      startApprovalPolling();
+    }
+
+    async function sendStudentRejoinRequest() {
+      const p = (studentPhone || localStorage.getItem('ern_student_phone') || '').replace(/\D/g, '');
+      const n = studentName || localStorage.getItem('ern_student_name') || 'Öğrenci';
+
+      showRejoinWaitStep();
+
+      // WS üzerinden hocaya fırlat
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        try {
+          ws.send(JSON.stringify({
+            type: 'STUDENT_REQUEST_REJOIN',
+            phone: p,
+            name: n,
+            client_id: getStudentClientId()
+          }));
+        } catch(e) {}
+      }
+
+      // HTTP endpoint'ine fırlat
+      try {
+        await fetch(getApiUrl('/api/student/request-rejoin'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone: p, name: n })
+        });
+      } catch(e) {}
+
+      startApprovalPolling();
+    }
+
+
     function openPaymentModal() {
       if (isLessonApproved) {
         onLessonApproved(true);
@@ -3293,13 +3574,6 @@
 
       const cleanP = phone.replace(/\D/g, '');
       const lowerName = (name || '').toLowerCase();
-
-      // 👑 Usta Eğitmen veya VIP/Test Numarası ise doğrudan derse bağla!
-      if (cleanP === '05453699990' || cleanP.startsWith('123456') || cleanP === '05551112233' || cleanP.endsWith('5453699990') || lowerName.includes('ozkan') || lowerName.includes('özkan') || lowerName.includes('usta') || lowerName.includes('hoca')) {
-        console.log('👑 Usta Eğitmen / VIP Numarası algılandı, anında derse bağlanıyor!');
-        onLessonApproved(true);
-        return;
-      }
 
       await resolveBackendBaseUrl();
       initMobileWebSocket();
@@ -3526,11 +3800,24 @@
           if (res.ok) {
             const data = await res.json();
             if (data && data.found) {
-              // 1. Eğitmen onaylayıp derse aldığında
-              if (data.stage === 'approved' || data.paid === true || data.is_daily_paid === true) {
+              // Eğer öğrencinin ödemesi varsa localStorage'a kaydet
+              if (data.paid === true || data.is_daily_paid === true) {
+                localStorage.setItem('ern_student_daily_paid', 'true');
+              }
+
+              // 1. EĞİTMEN ONAYLAYIP DERSE ALDIĞINDA (YALNIZCA STAGE === 'approved' İSE!)
+              if (data.stage === 'approved') {
                 console.log('✅ Hoca derse aldı (Onay Polling ile yakalandı)!');
                 onLessonApproved(true);
                 return;
+              }
+
+              // 2. Yeniden katılım bekleme durumu
+              if (data.stage === 'rejoin_requested') {
+                const waitRejoin = document.getElementById('payRejoinWaitState');
+                if (waitRejoin && waitRejoin.style.display !== 'block') {
+                  showRejoinWaitStep();
+                }
               }
               // 2. Eğitmen IBAN gönderdiğinde (Henüz IBAN kutusunu görmüyorsak)
               if ((data.stage === 'iban_sent' || data.stage === 'payment_sent') && data.iban) {
@@ -3592,6 +3879,7 @@
 
     function onLessonApproved(shouldSwitchTab = false) {
       isLessonApproved = true;
+      localStorage.setItem('ern_student_daily_paid', 'true');
       stopApprovalPolling();
 
       const pModal = document.getElementById('paymentModal');
@@ -3629,6 +3917,9 @@
       }
       if (backendBaseUrl) {
         return backendBaseUrl + '/kitap/matrixgold.html?key=ERN-VIP-MASTER';
+      }
+      if (location.hostname.includes('erntasarim.com')) {
+        return '/kitap?key=ERN-VIP-MASTER';
       }
       return '/kitap/matrixgold.html?key=ERN-VIP-MASTER';
     }
@@ -3924,7 +4215,15 @@
           }).catch(() => {});
       }
     });
-  </script>
+  
+    window.addEventListener('beforeunload', () => {
+      if (currentActiveTab === 'lesson' || isLessonApproved) {
+        leaveLessonSession();
+      }
+    });
+
+
+</script>
   
 
     </body>
